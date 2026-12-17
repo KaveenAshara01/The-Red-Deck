@@ -3,7 +3,7 @@
   "name": "the-red-deck",
   "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2025-04-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "expose_global_message_channel"],
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   "d1_databases": [{ "binding": "DB", "database_name": "the-red-deck", "database_id": "0b1ccb1c-f368-4035-a800-82f5682b5e42", "migrations_dir": "migrations" }]
 }
