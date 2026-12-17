@@ -81,3 +81,14 @@
 @media(max-width:760px){.inner-gallery .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}}
 @media(max-width:360px){.inner-gallery .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* A quiet pause between adjacent full-width features. */
+.home-address{display:flex;align-items:center;justify-content:center;gap:1.2rem;min-height:72px;padding:20px 6%;background:#151515;color:#eee8e1;text-align:center}
+.home-address-label{color:#d56c70;font-size:9px;font-weight:600;letter-spacing:.17em;text-transform:uppercase}
+.home-address address{font:400 11px/1.7 'Montserrat',sans-serif;letter-spacing:.08em;font-style:normal}
+.feature-story:before{background:linear-gradient(90deg,rgba(13,12,11,.78) 0%,rgba(13,12,11,.54) 30%,rgba(13,12,11,.08) 75%)}
+.feature-bar:before{background:linear-gradient(90deg,rgba(13,12,11,.08) 25%,rgba(13,12,11,.52) 58%,rgba(13,12,11,.78) 100%)}
+@media(max-width:760px){
+  .home-address{flex-direction:column;gap:.3rem;padding:21px 7%}
+  .feature-story:before,.feature-bar:before{background:linear-gradient(90deg,rgba(13,12,11,.78),rgba(13,12,11,.32))}
+}
+
