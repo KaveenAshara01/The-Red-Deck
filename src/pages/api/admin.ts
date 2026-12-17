@@ -29,7 +29,7 @@ export const POST: APIRoute = async ctx => {
  try {
   if (data.action==='login') {
    if (typeof data.email !== 'string' || typeof data.password !== 'string') return json({error:'Invalid credentials.'},401);
-   return await login(ctx,data.email,data.password) ? json({ok:true}) : json({error:'Login failed or temporarily limited.'},401);
+   return await login(ctx,data.email,data.password) ? json({ok:true}) : json({error:'Login failed. Check your credentials.'},401);
   }
   if (!await isAdmin(ctx)) return json({error:'Sign in required.'},401);
   if (data.action==='logout') { await logout(ctx); return json({ok:true}); }

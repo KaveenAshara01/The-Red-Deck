@@ -25,13 +25,12 @@ export async function isAdmin(ctx: APIContext) {
  return Boolean(row);
 }
 export async function login(ctx: APIContext, email: string, password: string) {
- const env = getEnv(ctx); if (!env?.DB || !env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return false;
- const now=Math.floor(Date.now()/1000), ip=ctx.request.headers.get('CF-Connecting-IP') || 'local';
- const ipHash=await digest(ip);
- const attempts = await env.DB.prepare('INSERT INTO admin_login_attempts(client_hash,window_start,attempts) VALUES(?,?,1) ON CONFLICT(client_hash) DO UPDATE SET attempts=CASE WHEN window_start < ? THEN 1 ELSE attempts+1 END, window_start=CASE WHEN window_start < ? THEN ? ELSE window_start END RETURNING attempts').bind(ipHash,now,now-900,now-900,now).first();
- if (!attempts || attempts.attempts > 5 || password.length > 256) return false;
+ const env = getEnv(ctx); if (!env?.DB || !env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) { console.warn('Admin login: required configuration is missing'); return false; }
+ const now=Math.floor(Date.now()/1000);
+ // Demo only: reintroduce login throttling before production use.
+ if (password.length > 256) return false;
  const valid = await passwordMatches(password,env.ADMIN_PASSWORD_HASH);
- if (email.trim().toLowerCase() !== env.ADMIN_EMAIL.trim().toLowerCase() || !valid) return false;
+ if (email.trim().toLowerCase() !== env.ADMIN_EMAIL.trim().toLowerCase() || !valid) { console.warn('Admin login: credentials did not match'); return false; }
  const token=hex(crypto.getRandomValues(new Uint8Array(32)));
  await env.DB.prepare('INSERT INTO admin_sessions VALUES(?,?)').bind(await digest(token),now+43200).run();
  ctx.cookies.set('rd_admin',token,{httpOnly:true,secure:true,sameSite:'strict',path:'/',maxAge:43200});
