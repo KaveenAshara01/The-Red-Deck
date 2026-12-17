@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+// Preview only: replace with the restaurant's verified menu when administration is connected.
+const sections = [
+  { name: 'From the kitchen', subtitle: 'FOOD', items: [
+    {name: 'Crispy chicken', images: ['/assets/food/crispy-chicken.webp']},
+    {name: 'Sharing platter', images: ['/assets/food/chicken-platter.webp']},
+    {name: 'Grilled prawns', images: ['/assets/food/grilled-prawns.webp']},
+    {name: 'Steak', images: ['/assets/food/steak.webp']},
+  ]},
+  { name: 'Behind the bar', subtitle: 'DRINKS', items: [
+    {name: 'Tropical refreshment', images: ['/assets/drinks/tropical-cooler.webp']},
+    {name: 'A refreshing serve', images: ['/assets/drinks/blue-cooler.webp']},
+  ]},
+];
+---
+<Layout pageClass="inner-page inner-menu" title="Food & Drinks | The Red Deck">
+  <section class="page-head"><p class="eyebrow light">At the table &amp; behind the bar</p><h1>Food, drinks<br/><em>and good company.</em></h1><p>A taste of the good life at The Red Deck.</p></section>
+  <section class="menu-book-wrap">
+    <div class="menu-book">{sections.map((section) => <section class="menu-book-page"><p class="menu-book-kicker">{section.subtitle}</p><h2>{section.name}</h2><div class="menu-book-rule"></div>{section.items.map((item) => <details class="menu-book-item"><summary><span>{item.name}</span><span class="menu-expand" aria-hidden="true"></span><span class="sr-only">Show details</span></summary><div class="menu-item-details"><p>Contact us for details and current pricing.</p><div class="menu-item-images">{item.images.map((image) => <img src={image} alt={item.name} width="600" height="600" loading="lazy" />)}</div></div></details>)}</section>)}</div>
+    <p class="menu-book-note">Menu items shown are a preview. Availability and prices may vary.</p>
+  </section>
+<script src="/assets/menu.js" is:inline></script></Layout>
+<style is:global>
+.menu-book-wrap{padding:clamp(4rem,8vw,8rem) 5%;background:#eceae6;color:#171717}.menu-book-intro{text-align:center;max-width:42rem;margin:0 auto 3rem}.menu-book-intro h2{font-size:clamp(2.2rem,4vw,3.5rem);margin:.5rem 0 1rem}.menu-book-intro p:last-child{line-height:1.7;color:#57534f}.menu-book{max-width:1160px;margin:auto;display:grid;grid-template-columns:1fr 1fr;background:#171717;color:#f7f5f1;box-shadow:0 16px 45px #0003}.menu-book-page{padding:clamp(2rem,5vw,5rem);min-width:0}.menu-book-page+ .menu-book-page{border-left:1px solid #ffffff24}.menu-book-kicker{color:#dc4a50;font-size:.7rem;letter-spacing:.24em}.menu-book-page h2{font-family:inherit;font-weight:500;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(1.25rem,2vw,1.7rem);margin:1rem 0}.menu-book-rule{width:3rem;height:2px;background:#b3262e;margin:1.5rem 0}.menu-book-item{border-bottom:1px solid #ffffff24}.menu-book-item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 0;cursor:pointer;list-style:none;text-transform:uppercase;letter-spacing:.09em;font-size:.86rem}.menu-book-item summary::-webkit-details-marker{display:none}.menu-expand{width:1.5rem;height:1.5rem;position:relative;flex:none}.menu-expand:before,.menu-expand:after{content:'';position:absolute;top:50%;left:20%;width:60%;height:1px;background:#e35a60}.menu-expand:after{transform:rotate(90deg);transition:transform .2s}.menu-book-item[open] .menu-expand:after{transform:rotate(0)}.menu-item-details{padding:0 0 1.5rem;color:#c8c5c0;font-size:.9rem}.menu-item-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,180px));gap:.75rem;margin-top:1rem}.menu-item-images img{width:100%;aspect-ratio:1;object-fit:cover}.menu-book-note{text-align:center;font-size:.8rem;color:#6d6862;margin:2rem auto 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:700px){.menu-book{grid-template-columns:1fr}.menu-book-page+.menu-book-page{border-left:0;border-top:1px solid #ffffff24}}
+</style>

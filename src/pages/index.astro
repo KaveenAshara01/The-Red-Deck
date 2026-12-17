@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout pageClass="home-page">
+<section class="home-hero" aria-label="Welcome to The Red Deck"><video autoplay muted loop playsinline webkit-playsinline preload="auto" poster="/assets/venue/hero-graded-poster.jpg" aria-hidden="true"><source src="/assets/video/red-deck-hero-mobile.mp4" type="video/mp4" media="(max-width: 760px)"/><source src="/assets/video/red-deck-hero-graded.mp4" type="video/mp4"/></video><div class="home-hero-overlay"></div><button type="button" class="hero-play" hidden>Play background video</button><div class="home-hero-content"><p class="hero-location">THE RED DECK &nbsp; / &nbsp; NEGOMBO</p><h1 class="hero-message"><span class="hero-line-small">Made for</span><span class="hero-line-large">Moments</span></h1><p class="hero-description">Dining, drinks and music in Negombo.</p><div class="hero-actions"><a class="home-button hero-primary" href="/reservations">Reserve a table</a><a class="hero-secondary" href="#discover">Discover the Deck <span aria-hidden="true">&#8594;</span></a></div></div><a class="home-scroll" href="#discover" aria-label="Scroll to discover">&#8595;</a></section>
+<section class="home-tiles" id="discover" aria-label="Explore The Red Deck"><a class="home-tile tile-reserve reveal" href="/reservations"><span class="tile-icon" aria-hidden="true">&#9671;</span><h2>Reservations</h2><p>Plan your evening</p></a><a class="home-tile tile-menu reveal" href="/menu"><span class="tile-icon" aria-hidden="true">&#9776;</span><h2>Menu</h2><p>Food &amp; drinks</p></a><a class="home-tile tile-gallery reveal" href="/gallery"><span class="tile-icon" aria-hidden="true">&#9678;</span><h2>Gallery</h2><p>Life at the Deck</p></a></section>
+<section class="home-feature feature-dining" id="menu"><div class="feature-photo"><img src="/assets/gallery/dining-plate-relit.webp" alt="Dining at The Red Deck" width="1200" height="1200" loading="lazy"/></div><div class="home-feature-copy home-copy-right reveal"><h2>Our menu</h2><p>From the first bite to the last toast, discover food and drinks made for sharing around the table.</p><a class="home-link" href="/menu">View our menu</a></div></section>
+<section class="home-booking"><div class="home-strip-inner reveal"><div><h2>Book a table</h2><p>Good food, good company and an evening by the water. Make time to get together at The Red Deck.</p></div><a class="home-button" href="/reservations">Reservations</a></div></section>
+<section class="home-feature feature-story" id="story"><div class="feature-photo"><img src="/assets/gallery/waterfront-aerial-clean.webp" alt="The Red Deck beside the water" width="1200" height="800" loading="lazy"/></div><div class="home-feature-copy home-copy-left reveal"><h2>Our story</h2><p>On the water in Negombo, The Red Deck brings relaxed dining and nights out together. Settle in, share a table and enjoy the moments that make an evening memorable.</p><a class="home-link" href="/contact">Find us</a></div></section>
+<section class="home-feature feature-bar" id="moments"><div class="feature-photo"><img src="/assets/gallery/bar-interior-relit.webp" alt="The Red Deck bar" width="1200" height="800" loading="lazy"/></div><div class="home-feature-copy home-copy-right reveal"><h2>After hours</h2><p>As the evening unfolds, settle in for music, conversation and a little more time with your favourite people.</p><a class="home-link" href="/gallery">Explore the gallery</a></div></section>
+<section class="home-events" id="events"><div class="home-section-heading reveal"><p>THE RED DECK AFTER DARK</p><h2>Events &amp; live music</h2><p>Live performances, celebrations and evenings worth sharing. Contact us to find out what is coming up.</p></div><div class="home-event-grid"><article class="home-event reveal"><img src="/assets/gallery/live-band.webp" alt="A band performing at The Red Deck" width="1280" height="720" loading="lazy"/><div><h3>Live music</h3><p>Settle in and enjoy the music.</p></div></article><article class="home-event reveal"><img src="/assets/gallery/shared-table.webp" alt="Guests gathered around a table at The Red Deck" width="1280" height="720" loading="lazy"/><div><h3>Celebrate together</h3><p>Gather around the table and make an occasion of it.</p></div></article></div><a class="home-link" href="/events">Explore events</a></section>
+<section class="home-moments"><div class="home-section-heading reveal"><p>A LOOK AROUND</p><h2>Moments at the Deck</h2></div><div class="home-moments-grid"><img class="reveal" src="/assets/gallery/waterfront-drinks.webp" alt="Drinks shared by the water" width="800" height="1000" loading="lazy"/><img class="reveal" src="/assets/gallery/interior-evening.webp" alt="The Red Deck interior in the evening" width="800" height="1000" loading="lazy"/><img class="reveal" src="/assets/gallery/celebration-guests.webp" alt="Friends celebrating together" width="800" height="1000" loading="lazy"/></div><a class="home-link" href="/gallery">View the gallery</a></section>
+<script>
+const video = document.querySelector<HTMLVideoElement>('.home-hero video');
+const playButton = document.querySelector<HTMLButtonElement>('.hero-play');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (video && playButton) {
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  const showFallback = () => {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if ((video.paused || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) && !reduceMotion.matches) playButton.hidden = false; }, 2000);
+  };
+  const playVideo = async () => {
+    if (reduceMotion.matches || document.visibilityState !== 'visible') return;
+    const currentAttempt = ++attempt;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    showFallback();
+    try { await video.play(); playButton.hidden = true; }
+    catch { if (currentAttempt === attempt) showFallback(); }
+  };
+  video.addEventListener('playing', () => { clearTimeout(retryTimer); playButton.hidden = true; });
+  video.addEventListener('canplay', () => { if (video.paused) void playVideo(); }, { once: true });
+  video.addEventListener('error', showFallback);
+  video.addEventListener('stalled', showFallback);
+  video.addEventListener('waiting', showFallback);
+  playButton.addEventListener('click', () => { void playVideo(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && video.paused) void playVideo();
+  });
+  window.addEventListener('pageshow', () => { if (video.paused) void playVideo(); });
+  reduceMotion.addEventListener('change', () => {
+    if (reduceMotion.matches) { video.pause(); playButton.hidden = true; }
+    else void playVideo();
+  });
+  void playVideo();
+}
+</script>
+</Layout>

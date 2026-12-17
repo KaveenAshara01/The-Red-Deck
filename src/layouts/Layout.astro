@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+import '../styles/home.css';
+interface Props { title?: string; pageClass?: string; }
+const { title = 'The Red Deck | Restaurant & Bar in Negombo', pageClass = '' } = Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="description" content="Good food, good company and unforgettable nights at The Red Deck, Negombo."/><meta name="theme-color" content="#151512"/><title>{title}</title></head><body class={pageClass}>
+<header class="header"><a class="brand" href="/" aria-label="The Red Deck home"><img src="/assets/brand/logo-nav.webp" alt="The Red Deck" width="115" height="78" /></a><nav id="site-navigation" class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/#story">Our story</a><a href="/menu">Menu</a><a href="/events">Events</a><a href="/gallery">Gallery</a><a href="/contact">Contact</a></nav><div class="header-actions"><a class="header-action nav-book" href="/reservations">Reserve a table</a><button class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span></button></div></header>
+<main><slot /></main>
+<footer class="site-footer"><a class="footer-brand" href="/" aria-label="The Red Deck home"><img src="/assets/brand/logo-nav.webp" alt="The Red Deck" width="150" height="95" loading="lazy"/></a><nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#story">About</a><a href="/menu">Menu</a><a href="/gallery">Gallery</a><a href="/contact">Contact</a></nav><p>Restaurant &amp; Bar &nbsp; / &nbsp; Negombo, Sri Lanka</p><p class="footer-copyright">&copy; {new Date().getFullYear()} The Red Deck</p></footer>
+<script>
+const button = document.querySelector<HTMLButtonElement>('.nav-toggle');
+const nav = document.querySelector<HTMLElement>('.nav');
+const closeNav = () => { button?.setAttribute('aria-expanded', 'false'); button?.setAttribute('aria-label', 'Open navigation'); nav?.classList.remove('open'); };
+button?.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') === 'true'; button.setAttribute('aria-expanded', String(!open)); button.setAttribute('aria-label', open ? 'Open navigation' : 'Close navigation'); nav?.classList.toggle('open', !open); });
+nav?.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('a')) closeNav(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeNav(); });
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (!motion.matches && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('has-reveal');
+  const observer = new IntersectionObserver((entries, obs) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('visible'); obs.unobserve(entry.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .story-photo, .moments-grid img, .photo-grid figure, .home-feature-copy, .home-strip-inner, .home-section-heading, .feature-photo, .dish').forEach((el) => observer.observe(el));
+}
+const track = document.querySelector<HTMLElement>('.gallery-track');
+document.querySelector('[data-gallery-prev]')?.addEventListener('click', () => track?.scrollBy({ left: -track.clientWidth * .7, behavior: motion.matches ? 'instant' : 'smooth' }));
+document.querySelector('[data-gallery-next]')?.addEventListener('click', () => track?.scrollBy({ left: track.clientWidth * .7, behavior: motion.matches ? 'instant' : 'smooth' }));
+</script></body></html>

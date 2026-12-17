@@ -1,0 +1,25 @@
+# The Red Deck
+
+Astro and Cloudflare Workers demo. Run `npm install`, then `npm run dev`. The project includes Node 22 as a development dependency. Run `npm run check`, `npm run build`, and `python -m unittest discover -s tests -v` for basic checks.
+
+## Current status
+
+The public site, printed-style menu, event listings, table and event-ticket reservation forms, and `/admin` screen are implemented. The admin can sign in, add priced menu items, select project images and videos, create events with ticket limits, set venue and area capacities, block time ranges, view a colour-coded reservation calendar, and cancel bookings. Event tickets are reservations only, with no payment integration. Menu editing, event editing, production image uploads and a complete admin audit trail are not yet implemented. The application has not had end-to-end, security, browser or remote Cloudflare testing and should not be used for real customer data until those checks and configuration are complete.
+
+The initial migration is retained for compatibility. Later migrations remove the old staff-permissions table and introduce location reservations. The unused original table-based reservation tables remain in the database; they are not used by the new flow. New capacities start at zero, so reservations remain closed until an administrator sets actual limits. The booking duration is currently **90 minutes** with **30-minute time slots**, in Sri Lanka time; confirm these values with the restaurant before use. The calendar colours show peak whole-venue occupancy relative to its configured limit; an outlined day contains at least one blocked period. It currently fetches at most 2,000 reservations and 500 blocks and is not yet suitable as a complete long-term archive.
+
+Demo images and videos are bundled in `public/assets/food`, `drinks`, `gallery`, `venue`, and `video`. During local development, the admin can upload JPEG, PNG and WebP images (up to 5 MB each, eight per item or gallery submission) into `public/assets/uploads`; gallery image paths are recorded in D1. The local app serves these files immediately. Cloudflare Workers cannot write into the deployed project folder: uploads are unavailable in production until durable storage is integrated, and locally uploaded files must be deployed before the live site can serve them. Because local development uses the real D1 database, image paths saved locally can appear in production before the files are deployed. `scripts/catalog-demo-media.mjs` rebuilds the allowlisted media catalog before `npm run dev` and `npm run build`. Adding a file to a deployed demo requires a new deployment. Files larger than 25 MiB cannot be deployed as Workers static assets. R2 can be integrated later for production uploads.
+
+Turnstile is mandatory for public table and ticket reservations, and the forms stay disabled if its site and secret keys are absent. Admin login uses a PBKDF2 password hash, database-backed opaque HTTP-only sessions, origin checks and a basic IP-based login limiter. These safeguards still need a full security review and deployed-environment testing.
+
+## Cloudflare demo setup
+
+A single Cloudflare account can host a demo on a `workers.dev` URL; no domain purchase is required. Login to Wrangler from your own terminal using `npx wrangler login`. Do not share passwords, API tokens, or Turnstile secret keys in chat.
+
+The `DB` binding in `wrangler.jsonc` points to the Cloudflare D1 database `the-red-deck`. Its migrations have been applied. Configure a Turnstile widget for the demo hostname, then set `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD_HASH` as Worker secrets. Do not commit credentials. The example file `.dev.vars.example` lists the variables for local development.
+
+Generate an admin password hash using `node_modules/node/bin/node.exe scripts/create-admin-hash.mjs`. The prompt displays input, so run it privately. Choose a long, unique password and keep the output secret. Store only the hash, not the plaintext password. For a Worker secret, use `npx wrangler secret put SECRET_NAME`, and enter its value privately when prompted. A production-like demo still needs a Turnstile widget, configured Worker secrets, and end-to-end checks. R2 is not needed for the demo. The D1 database has been provisioned in Cloudflare.
+
+Local development connects to the real D1 database through the Cloudflare HTTP API. Add `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, and `CLOUDFLARE_D1_API_TOKEN` to `.dev.vars`. Create a Cloudflare API token restricted to this account with D1 Edit permission; keep it private. The account and database IDs are available in the Cloudflare dashboard and the database ID is also in `wrangler.jsonc`. Restart the dev server after changing secrets. Local changes affect the real database. Deployed Workers use the native D1 binding and do not need the HTTP token.
+
+The hero is a silent montage of venue and event footage with a poster fallback. `python rebuild-hero.py`, `python add-hero-events.py`, and `python grade-hero.py` regenerate it (requires imageio-ffmpeg). Original media remains under `content/`.

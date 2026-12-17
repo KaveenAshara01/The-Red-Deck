@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+const scenes = [
+ {src:'waterfront-aerial',alt:'A view of The Red Deck beside the water',label:'By the water'},
+ {src:'interior-evening',alt:'The Red Deck interior lit for the evening',label:'The space'},
+ {src:'bar-interior',alt:'The bar at The Red Deck',label:'The bar'},
+ {src:'waterfront-drinks',alt:'Drinks shared by the water',label:'Golden hour'},
+ {src:'dining-plate',alt:'A meal at The Red Deck',label:'At the table'},
+ {src:'grilled-platter',alt:'A grilled platter',label:'Made to share'},
+ {src:'menu-at-table',alt:'A guest looking through the menu',label:'Take your time'},
+ {src:'restaurant-evening',alt:'Guests enjoying an evening at The Red Deck',label:'Evenings at the Deck'},
+ {src:'shared-table',alt:'Guests gathered around a table',label:'Together'},
+ {src:'live-band',alt:'A band performing at The Red Deck',label:'Live music'},
+ {src:'guitar-performance',alt:'A guitarist performing on stage',label:'On stage'},
+ {src:'music-night',alt:'A crowd enjoying live music at The Red Deck',label:'The atmosphere'},
+ {src:'celebration-guests',alt:'Friends celebrating together',label:'Good company'},
+];
+---
+<Layout pageClass="inner-page inner-gallery" title="Gallery | The Red Deck"><section class="page-head"><p class="eyebrow light">A glimpse inside</p><h1>Life at<br/><em>The Red Deck.</em></h1><p>By the water, around the table and into the night.</p></section><section class="section gallery-page"><div class="section-marker"><span>THE RED DECK / GALLERY</span><span>NEGOMBO, SRI LANKA</span></div><div class="gallery-page-intro reveal"><p class="feature-label">THE MOMENTS IN BETWEEN</p><h2>A little look around</h2><p>Take a glimpse at the food, the people and the nights that make the Deck.</p></div><div class="photo-grid">{scenes.map((scene)=><figure><img src={`/assets/gallery/${scene.src}.webp`} alt={scene.alt} loading="lazy" decoding="async"/></figure>)}</div></section><script src="/assets/gallery.js" is:inline></script></Layout>

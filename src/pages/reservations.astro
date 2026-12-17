@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout pageClass="inner-page inner-reservations" title="Reservations | The Red Deck">
+<section class="page-head"><p class="eyebrow light">Make a little time for good times</p><h1>Save your<br/><em>seat at the table.</em></h1></section>
+<section class="booking-section"><div class="booking-intro"><p class="eyebrow">THE RED DECK / RESERVATIONS</p><h2>There&#39;s a place<br/><em>for you here.</em></h2><p>From laid-back lunches to evenings by the water, good moments begin around the table.</p><div class="booking-intro-note"><span>01 / YOUR VISIT</span><p>Choose your preferred setting and tell us a little about your visit.</p></div></div>
+<form id="booking-form"><label>Your name<input name="name" required minlength="2" maxlength="100" autocomplete="name" /></label><label>Phone number<input name="phone" type="tel" required minlength="7" maxlength="25" autocomplete="tel" /></label><label>Guests<input name="guests" type="number" required min="1" max="100" value="2" /></label><label>Seating area<select name="location" required><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option><option value="deck">Deck</option></select></label><label>Date<input name="date" type="date" required /></label><label>Arrival time<select name="time" required disabled aria-describedby="availability-message"><option value="">Choose a date first</option></select></label><p class="full" id="availability-message" role="status" aria-live="polite"></p><label class="full">Special notes <span>(optional)</span><textarea name="notes" maxlength="1000" rows="3"></textarea></label><div class="full" id="turnstile"></div><p class="full" id="booking-message" role="status">Checking availability…</p><button class="full" type="submit" disabled>Reserve a table</button></form></section>
+<dialog id="booking-success"><h2>We look forward to seeing you.</h2><p>When you arrive, please tell us your name and phone number to confirm your reservation.</p><button type="button">Close</button></dialog>
+</Layout>
+<style>
+.booking-section{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(3rem,7vw,7rem);align-items:start;padding:clamp(4.5rem,8vw,8rem) max(7%,calc((100% - 1250px)/2));background:#f3f0eb;color:#241f1d}
+.booking-intro{max-width:30rem;padding-top:.5rem}.booking-intro .eyebrow{color:#a7242c;font-size:.66rem;letter-spacing:.2em}.booking-intro h2{font-family:'Montserrat',sans-serif;color:#211c1b;font-size:clamp(1.9rem,3vw,2.8rem);font-weight:400;letter-spacing:.06em;line-height:1.32;margin:1.4rem 0}.booking-intro h2 em{font-style:normal}.booking-intro>p:not(.eyebrow){font-size:.85rem;line-height:1.9;color:#6e6660;max-width:26rem}.booking-intro-note{margin-top:3rem;padding-top:1.3rem;border-top:1px solid #d7cec6;max-width:25rem}.booking-intro-note span{font-size:.62rem;letter-spacing:.16em;color:#a7242c;font-weight:600}.booking-intro-note p{color:#766e68;font-size:.75rem;line-height:1.8;margin:.65rem 0 0}
+.booking-section form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem 1.15rem;padding:clamp(1.5rem,3vw,2.5rem);background:#fff;border:1px solid #e7e0d9;box-shadow:0 12px 38px #34241b0a}.booking-section label{display:grid;gap:.55rem;align-content:start;color:#4b423e;font-size:.64rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em}.booking-section label span{color:#817972;text-transform:none;letter-spacing:0;font-weight:400}.booking-section input,.booking-section select,.booking-section textarea{box-sizing:border-box;font:400 .85rem 'Montserrat',sans-serif;letter-spacing:normal;text-transform:none;width:100%;min-width:0;min-height:3.1rem;border:1px solid #d9d1c9;border-radius:0;background:#fcfbf9;color:#211d1a;padding:.85rem}.booking-section textarea{min-height:6.5rem;resize:vertical}.booking-section input:focus-visible,.booking-section select:focus-visible,.booking-section textarea:focus-visible,.booking-section button:focus-visible{outline:2px solid #a7242c;outline-offset:2px}.full{grid-column:1/-1}.booking-section button,#booking-success button{background:#a62029;color:white;border:0;min-height:3.2rem;padding:1rem 1.5rem;font:600 .68rem 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.14em;cursor:pointer}.booking-section button:hover:not(:disabled),#booking-success button:hover{background:#78171d}.booking-section button:disabled{opacity:.5;cursor:not-allowed}#availability-message{margin:0;color:#8b292b;font-size:.75rem;line-height:1.6}#availability-message:empty{display:none}#booking-message{margin:0;color:#655b55;font-size:.75rem;line-height:1.65}#booking-message:empty{display:none}#turnstile{min-height:0;overflow:hidden}#booking-success{border:0;max-width:32rem;width:calc(100% - 2rem);padding:2.5rem;background:#f9f6f1;color:#241f1d}#booking-success::backdrop{background:#000a}#booking-success h2{font-family:'Montserrat',sans-serif;font-size:1.5rem;line-height:1.4}#booking-success p{color:#655b55;line-height:1.75;font-size:.85rem}@media(max-width:760px){.booking-section{grid-template-columns:1fr;gap:2rem;padding:4rem 6%}.booking-intro-note{margin-top:1.8rem}.booking-section form{gap:1rem}.booking-intro h2{font-size:1.8rem}}@media(max-width:430px){.booking-section form{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+<script>
+type Widget = { render: (element: HTMLElement, options: Record<string, unknown>) => string; reset: (id: string) => void };
+declare global { interface Window { turnstile?: Widget } }
+const form = document.querySelector<HTMLFormElement>('#booking-form');
+const message = document.querySelector<HTMLElement>('#booking-message');
+const submit = form?.querySelector<HTMLButtonElement>('button[type=submit]');
+const container = document.querySelector<HTMLElement>('#turnstile');
+const timeSelect = form?.querySelector<HTMLSelectElement>('select[name=time]');
+let token = '', widget = '', requestId = '', availabilityReady = false, availabilityVersion = 0;
+function newRequestId(): string { if (!globalThis.crypto?.getRandomValues) throw new Error('Please use a secure HTTPS connection to reserve a table.'); const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; }
+const availabilityMessage = document.querySelector<HTMLElement>('#availability-message');
+const updateSubmit = () => { if (submit) submit.disabled = !token || !availabilityReady || !timeSelect?.value; };
+const availabilityNotice = (text: string) => { if (availabilityMessage) availabilityMessage.textContent = text; };
+async function checkAvailability() {
+ if (!form || !timeSelect) return;
+ const version=++availabilityVersion, date=(form.elements.namedItem('date') as HTMLInputElement).value, location=(form.elements.namedItem('location') as HTMLSelectElement).value, guests=(form.elements.namedItem('guests') as HTMLInputElement).value;
+ availabilityReady=false; timeSelect.disabled=true; updateSubmit();
+ if (!date || !location || !guests || Number(guests)<1 || Number(guests)>100) { availabilityNotice(date ? 'Choose a valid number of guests to see available times.' : 'Choose a date to see available times.'); return; }
+ availabilityNotice('Checking availability...');
+ try {
+  const response=await fetch(`/api/availability?${new URLSearchParams({date,location,guests})}`, {cache:'no-store'}); const result=await response.json(); if(version!==availabilityVersion)return; if(!response.ok) throw new Error(result.error || 'Could not check availability.');
+  let available=0, closed=0; for(const option of Array.from(timeSelect.options)){if(!option.value)continue;const state=result.slots[option.value];option.disabled=state!=='available';option.textContent=option.dataset.label! + (state==='full'?' - fully booked':state==='blocked'?' - unavailable':state==='past'?' - past':state==='closed'?' - closed':'');if(state==='available')available++;if(state==='closed')closed++;}
+  if(timeSelect.selectedOptions[0]?.disabled)timeSelect.value=''; timeSelect.disabled=!available; availabilityReady=available>0;
+  availabilityNotice(closed && !available ? 'Online reservations are currently closed for this seating area. Please contact us.' : !available ? 'No available times for this date, area and party size. Please try another choice.' : 'Times shown are based on your date, seating area and party size.'); updateSubmit();
+ } catch {if(version!==availabilityVersion)return;availabilityNotice('Could not check availability. Please try again.');}
+}
+for (const name of ['date','location','guests']) form?.querySelector(`[name=${name}]`)?.addEventListener('change', checkAvailability);
+form?.querySelector('[name=guests]')?.addEventListener('input', checkAvailability);
+timeSelect?.addEventListener('change', updateSubmit);
+const notice = (text: string) => { if (message) message.textContent = text; };
+fetch('/api/reservations').then(r => r.json()).then(config => {
+ if (!config.enabled || !container || !timeSelect || !Number.isInteger(config.slotMinutes) || config.slotMinutes < 1 || config.slotMinutes > 1440) { notice('Online reservations are being prepared. Please contact us to book.'); return; }
+ for (let minute = 0; minute < 1440; minute += config.slotMinutes) { const hour = Math.floor(minute / 60), minutes = minute % 60; const value = `${String(hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`; const label = `${hour % 12 || 12}:${String(minutes).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`; const option=new Option(label, value); option.dataset.label=label; timeSelect.add(option); }
+ checkAvailability();
+ const script = document.createElement('script'); script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true;
+ script.onload = () => { if (!window.turnstile) return; widget = window.turnstile.render(container, { sitekey: config.siteKey, size: 'compact', callback: (value: string) => { token=value; updateSubmit(); notice(''); }, 'expired-callback': () => { token=''; if(submit) submit.disabled=true; }, 'error-callback': () => { token=''; if(submit) submit.disabled=true; notice('Verification could not load. Please try again later.'); } }); };
+ script.onerror = () => notice('Verification could not load. Please contact us to book.'); document.head.appendChild(script);
+}).catch(() => notice('Online reservations are unavailable. Please contact us to book.'));
+form?.addEventListener('submit', async event => {
+ event.preventDefault(); if (!form || !submit || !token) return; try { if (!requestId) requestId=newRequestId(); } catch { notice('Please use a secure HTTPS connection to reserve a table.'); return; } submit.disabled=true; notice('Sending your reservation…');
+ try { const values = Object.fromEntries(new FormData(form)); const response = await fetch('/api/reservations', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,token,requestId})}); const result = await response.json();
+ if (!response.ok) { notice(result.error || 'Please try again.'); if (response.status === 409) checkAvailability(); } else { requestId=''; form.reset(); checkAvailability(); notice(''); document.querySelector<HTMLDialogElement>('#booking-success')?.showModal(); }
+ } catch { notice('We could not reach the server. Please contact us before trying again.'); }
+ token=''; updateSubmit(); if (window.turnstile && widget) window.turnstile.reset(widget);
+});
+document.querySelector('#booking-success button')?.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#booking-success')?.close());
+</script>
