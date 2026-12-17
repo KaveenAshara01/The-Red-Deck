@@ -26,7 +26,9 @@ with tempfile.TemporaryDirectory(prefix='red-deck-hero-') as temp:
         frames = round(duration * 24)
         inputs = ['-loop', '1', '-i', source]
         # A slow, centred push keeps movement smooth without obscuring the scene.
-        visual = ("scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,"
+        crop_y = '(ih-oh)*0.22' if i >= len(scenes) - 2 else '(ih-oh)/2'
+        light = 'eq=brightness=0.035:gamma=1.3:saturation=1.03,' if i == 0 else ''
+        visual = (f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080:x=(iw-ow)/2:y={crop_y},{light}"
                   f"zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':"
                   f"y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=24,trim=end_frame={frames},format=yuv420p")
         run([*inputs, '-t', str(duration), '-vf', visual, '-an', '-c:v', 'libx264',
