@@ -1,6 +1,5 @@
 ﻿# Copy to .dev.vars for local development. Never commit real secrets.
-# ADMIN_EMAIL=your-admin@example.com
-# ADMIN_PASSWORD_HASH=pbkdf2-sha256$600000$...$...
+
 # TURNSTILE_SITE_KEY=
 # TURNSTILE_SECRET_KEY=
 
